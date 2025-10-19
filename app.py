@@ -3,16 +3,27 @@ from dash import html, dcc, Input, Output, State, callback
 import dash_bootstrap_components as dbc
 from datetime import datetime
 import os
-from config import SERVER_CONFIG, APP_CONFIG
+# --- UPDATED IMPORTS to match the new comprehensive config.py structure ---
+from config import SERVER_CONFIG, APP_CONFIG, UI_CONFIG, DATABASE_CONFIG 
+# Note: DATABASE_CONFIG replaces the old DB_CONFIG
+# --------------------------------------------------------------------------
 
+# --- Component Imports ---
 from components.sidebar import create_sidebar, create_mobile_navbar
 from components.navbar import create_navbar
 
+# --- Database Utility Import (Required for sample data) ---
+# NOTE: The database initialization logic has been removed from here. 
+# Pages now handle their own specific utility imports (like db_inventory).
+
+# --- Page Imports ---
+# NOTE: Ensure all pages used in the display_page callback are imported here.
 try:
-    from pages import home, agendamento, pacientes, medicos, prontuarios, prescricoes, financeiro, convenios, comunicacao, relatorios
+    from pages import home, agendamento, pacientes, medicos, prontuarios, prescricoes, financeiro, convenios, comunicacao, relatorios, inventory_manager
     print("✅ All pages imported successfully!")
 except ImportError as e:
     print(f"❌ Error importing pages: {e}")
+    # Fallback structure for debugging missing pages (keeping existing structure for safety)
     try:
         from pages import home
         print("✅ Home imported")
@@ -42,77 +53,115 @@ except ImportError as e:
         print("✅ Communication imported")
     except Exception as e:
         print(f"❌ Error in communication: {e}")
-
+        
     try:
         from pages import relatorios
         print("✅ Reports imported")
     except Exception as e:
         print(f"❌ Error in reports: {e}")
+        
+    try:
+        from pages import pacientes
+        print("✅ Patients imported")
+    except Exception as e:
+        print(f"❌ Error in patients: {e}")
+        
+    try:
+        from pages import medicos
+        print("✅ Doctors imported")
+    except Exception as e:
+        print(f"❌ Error in doctors: {e}")
 
+    try:
+        from pages import convenios
+        print("✅ Insurances imported")
+    except Exception as e:
+        print(f"❌ Error in insurances: {e}")
+
+    try:
+        from pages import prescricoes
+        print("✅ Prescriptions imported")
+    except Exception as e:
+        print(f"❌ Error in prescriptions: {e}")
+
+    try:
+        from pages import inventory_manager # Explicitly adding the import here for redundancy
+        print("✅ Inventory Manager imported")
+    except Exception as e:
+        print(f"❌ Error in inventory_manager: {e}")
+
+
+# --- Initialize Dash App ---
 app = dash.Dash(
     __name__,
-    external_stylesheets=[
-        dbc.themes.BOOTSTRAP,
-        "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    use_pages=False,
+    external_stylesheets=[dbc.themes.BOOTSTRAP, dbc.icons.FONT_AWESOME],
+    meta_tags=[
+        {"name": "viewport", "content": "width=device-width, initial-scale=1"},
+        {"property": "og:title", "content": APP_CONFIG['name']},
+        {"property": "og:description", "content": APP_CONFIG['description']},
     ],
-    suppress_callback_exceptions=True,
-    title=APP_CONFIG['title'],
-    update_title=None
+    title=APP_CONFIG['name']
 )
 
+# Configuration for server
 server = app.server
+app.config.suppress_callback_exceptions = True # Important for manual routing
 
-app.layout = dbc.Container([
-    dcc.Store(id='session-store'),
-    dcc.Store(id='theme-store', data='light'),
-
+# --- Main Layout ---
+app.layout = html.Div([
     dcc.Location(id='url', refresh=False),
-
-
-
+    
     # Navbar mobile
-    create_mobile_navbar(),
+    create_mobile_navbar(), 
     
     dbc.Row([
         # Sidebar
         dbc.Col([
             create_sidebar()
-        ], md=2, className="d-none d-md-block p-0"),
+        ], 
+        width=12,
+        md=UI_CONFIG['sidebar_width'], # Use UI_CONFIG for width
+        xl=UI_CONFIG['sidebar_width'],
+        className='p-0 m-0 sidebar-container d-none d-md-block',
+        id='sidebar-col'), # Hidden on mobile by default
         
+        # Main Content
         dbc.Col([
-            create_navbar(),
-            
-            html.Div(id='page-content', className="fade-in")
-        ], md=10, className="p-0")
-    ], className="g-0"),
-    
-    # Footer
-    html.Footer([
-        dbc.Container([
-            html.Hr(),
-            dbc.Row([
-                dbc.Col([
-                    html.P([
-                        "© 2024 ClinicCare Nathalia Adriele - Clinic Management System | ",
-                        html.A("Support", href="mailto:suporte@cliniccare.com", className="text-decoration-none"),
-                        " | Version 1.0.0"
-                    ], className="text-muted small mb-0")
-                ], className="text-center")
-            ])
-        ])
-    ], className="mt-5")
-], fluid=True, className="p-0")
+            dbc.Row(id='navbar-row', children=[create_navbar()], className="p-0 m-0"),
+            html.Div(id='page-content', className="p-4")
+        ], 
+        width=12,
+        md=UI_CONFIG['content_width'], # Use UI_CONFIG for width
+        xl=UI_CONFIG['content_width'],
+        className='p-0 m-0 content-container',
+        id='content-col')
+    ], className="g-0")
+])
 
-# Callback para roteamento
-@app.callback(
+
+# --- Callbacks ---
+
+# Toggle Sidebar on Mobile
+@callback(
+    Output('sidebar-col', 'className'),
+    Input('sidebar-toggle', 'n_clicks'),
+    State('sidebar-col', 'className'),
+    prevent_initial_call=True
+)
+def toggle_sidebar(n_clicks, current_class):
+    if 'd-none' in current_class:
+        return current_class.replace('d-none d-md-block', 'd-md-block')
+    return current_class.replace('d-md-block', 'd-none d-md-block')
+
+# Router Callback
+@callback(
     [Output('page-content', 'children'),
      Output('page-title', 'children')],
-    Input('url', 'pathname')
+    [Input('url', 'pathname')]
 )
 def display_page(pathname):
-    """Controls page routing"""
-    
-    if pathname == '/' or pathname == '/home':
+    if pathname == '/':
         return home.create_layout(), "Overview"
     elif pathname == '/agendamento':
         return agendamento.create_layout(), "Scheduling"
@@ -132,145 +181,29 @@ def display_page(pathname):
         return comunicacao.create_layout(), "Communication"
     elif pathname == '/relatorios':
         return relatorios.create_layout(), "Reports"
-    elif pathname == '/pacientes':
-        return create_page_pacientes(), "Patients"
-    elif pathname == '/medicos':
-        return create_page_medicos(), "Doctors"
-    elif pathname == '/configuracoes':
-        return create_page_configuracoes(), "Settings"
+    elif pathname == '/inventory_manager':
+        return inventory_manager.create_layout(), "Inventory"
     else:
-        return create_page_404(), "Page not found"
+        # 404 Page Not Found
+        return html.Div([
+            html.H1("404: Not Found", className="text-danger"),
+            html.P(f"The pathname {pathname} was not recognized..."),
+            dbc.Button("Go Home", href="/", color="primary")
+        ], className="text-center mt-5"), "Not Found"
 
-def create_page_pacientes():
-    """Create patients management page"""
-    
-    return html.Div([
-        dbc.Alert([
-            html.H4("👥 Patients Management", className="alert-heading"),
-            html.P("This feature is under development."),
-            html.Hr(),
-            html.P("Soon you will be able to register, edit and manage all clinic patients.", className="mb-0")
-        ], color="info")
-    ])
-
-def create_page_medicos():
-    """Create doctors management page"""
-    
-    return html.Div([
-        dbc.Alert([
-            html.H4("👨‍⚕️ Doctors Management", className="alert-heading"),
-            html.P("This feature is under development."),
-            html.Hr(),
-            html.P("Soon you will be able to register, edit and manage all clinic doctors.", className="mb-0")
-        ], color="info")
-    ])
-
-def create_page_configuracoes():
-    """Create settings page"""
-    
-    return html.Div([
-        dbc.Alert([
-            html.H4("⚙️ System Settings", className="alert-heading"),
-            html.P("This feature is under development."),
-            html.Hr(),
-            html.P("Soon you will be able to configure preferences, users, backup and other settings.", className="mb-0")
-        ], color="info")
-    ])
-
-def create_page_404():
-    """Create 404 error page"""
-    
-    return dbc.Container([
-        dbc.Row([
-            dbc.Col([
-                html.Div([
-                    html.H1("404", className="display-1 text-muted"),
-                    html.H3("Page not found"),
-                    html.P("The page you are looking for does not exist.", className="text-muted"),
-                    dbc.Button([
-                        html.I(className="fas fa-home me-2"),
-                        "Back to Overview"
-                    ], href="/", color="primary")
-                ], className="text-center")
-            ], md=6, className="mx-auto")
-        ], className="justify-content-center", style={"min-height": "60vh"})
-    ], className="d-flex align-items-center")
-
-@app.callback(
-    Output('sidebar', 'className'),
-    Input('sidebar-toggle', 'n_clicks'),
-    prevent_initial_call=True
-)
-def toggle_sidebar(n_clicks):
-    """Toggle the sidebar on mobile devices"""
-
-    if n_clicks and n_clicks % 2 == 1:
-        return "sidebar show"
-    return "sidebar"
-
-@app.callback(
-    [Output('theme-store', 'data'),
-     Output('theme-icon-navbar', 'className'),
-     Output('theme-text-navbar', 'children')],
-    Input('theme-toggle-navbar', 'n_clicks'),
-    State('theme-store', 'data'),
-    prevent_initial_call=True
-)
-def toggle_theme(n_clicks, current_theme):
-    """Toggle between light and dark theme"""
-    if n_clicks:
-        new_theme = 'dark' if current_theme == 'light' else 'light'
-        icon_class = 'fas fa-sun text-warning' if new_theme == 'dark' else 'fas fa-moon text-primary'
-        text = 'Light' if new_theme == 'dark' else 'Dark'
-        return new_theme, icon_class, text
-
-    return current_theme, 'fas fa-moon text-primary', 'Dark'
-
-app.clientside_callback(
-    """
-    function(theme) {
-        if (theme === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        } else {
-            document.documentElement.removeAttribute('data-theme');
-        }
-        return '';
-    }
-    """,
-    Output('session-store', 'data'),
-    Input('theme-store', 'data'),
-    prevent_initial_call=True
-)
-
-def init_sample_data():
-    """Initialize sample data if needed"""
-    
-    try:
-        from utils.db_manager import db_manager
-        
-        pacientes = db_manager.execute_query("SELECT COUNT(*) as total FROM pacientes")
-        
-        if pacientes.iloc[0]['total'] == 0:
-            print("Initializing sample data...")
-            print("Sample data created successfully!")
-        else:
-            print(f"System already has {pacientes.iloc[0]['total']} registered patients.")
-            
-    except Exception as e:
-        print(f"Error initializing data: {str(e)}")
 
 # Executar aplicação
 if __name__ == '__main__':
+    # Ensure data directory exists
     os.makedirs('data', exist_ok=True)
     
-    init_sample_data()
-    
+    # Extract server configuration
     debug_mode = SERVER_CONFIG['debug']
     port = SERVER_CONFIG['port']
     host = SERVER_CONFIG['host']
     
     print(f"""
-    🏥 ClinicCare - Clinic Management System
+    🏥 {APP_CONFIG['name']}
     ========================================
     
      Server started successfully!
@@ -279,23 +212,11 @@ if __name__ == '__main__':
      Debug: {'Enabled' if debug_mode else 'Disabled'}
      Date: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}
     
-     Available features:
-    • Real-time KPI dashboard
-    • Appointment scheduling
-    • Electronic medical records
-    • Medical prescriptions as PDF
-    • Financial management
-    • Insurance management
-    • Patient communication
-    • Reports and analytics
-    
      System ready to use!
     """)
     
     app.run(
         debug=debug_mode,
         host=host,
-        port=port,
-        dev_tools_hot_reload=SERVER_CONFIG['dev_tools_hot_reload'],
-        dev_tools_ui=SERVER_CONFIG['dev_tools_ui']
+        port=port
     )

@@ -36,7 +36,7 @@ def create_layout():
                                     dbc.Col([
                                         dbc.Label("Patient:"),
                                         dcc.Dropdown(
-                                            id="select-paciente-prescricao",
+                                            id="select-patient-prescription",
                                             placeholder="Select a patient...",
                                             className="mb-3"
                                         )
@@ -45,7 +45,7 @@ def create_layout():
                                     dbc.Col([
                                         dbc.Label("Consultation Date:"),
                                         dcc.DatePickerSingle(
-                                            id="data-prescricao",
+                                            id="date-prescription",
                                             date=date.today(),
                                             display_format='DD/MM/YYYY',
                                             className="mb-3"
@@ -54,7 +54,7 @@ def create_layout():
                                 ]),
                                 
                                 # Selected patient information
-                                html.Div(id="info-paciente-prescricao", className="mb-3")
+                                html.Div(id="info-patient-prescription", className="mb-3")
                                 
                             ], md=6),
                             
@@ -66,9 +66,9 @@ def create_layout():
                                     dbc.Col([
                                         dbc.Label("Doctor:"),
                                         dbc.Input(
-                                            id="nome-medico",
+                                            id="doctor-name",
                                             placeholder="Doctor's name",
-                                            value="Dr. João Silva",
+                                            value="Dr. John Silva",
                                             className="mb-3"
                                         )
                                     ], md=12)
@@ -76,9 +76,9 @@ def create_layout():
                                 
                                 dbc.Row([
                                     dbc.Col([
-                                        dbc.Label("CRM:"),
+                                        dbc.Label("CRM/License Number:"),
                                         dbc.Input(
-                                            id="crm-medico",
+                                            id="doctor-crm",
                                             placeholder="CRM/UF 123456",
                                             value="CRM/SP 123456",
                                             className="mb-3"
@@ -88,9 +88,9 @@ def create_layout():
                                     dbc.Col([
                                         dbc.Label("Specialty:"),
                                         dbc.Input(
-                                            id="especialidade-medico",
+                                            id="doctor-specialty",
                                             placeholder="Specialty",
-                                            value="Clínica Geral",
+                                            value="General Medicine",
                                             className="mb-3"
                                         )
                                     ], md=6)
@@ -102,14 +102,14 @@ def create_layout():
                         html.Hr(),
                         
                         # Medications
-                        html.H6("💊 Medicamentos", className="mb-3"),
+                        html.H6("💊 Medications", className="mb-3"),
                         
                         # Form to add medication
                         dbc.Row([
                             dbc.Col([
                                 dbc.Label("Medication Name:"),
                                 dbc.Input(
-                                    id="nome-medicamento",
+                                    id="medication-name",
                                     placeholder="Ex: Paracetamol 500mg"
                                 )
                             ], md=3),
@@ -117,32 +117,32 @@ def create_layout():
                             dbc.Col([
                                 dbc.Label("Dosage:"),
                                 dbc.Input(
-                                    id="dosagem-medicamento",
-                                    placeholder="Ex: 1 comprimido"
+                                    id="medication-dosage",
+                                    placeholder="Ex: 1 tablet"
                                 )
                             ], md=2),
                             
                             dbc.Col([
                                 dbc.Label("Frequency:"),
                                 dbc.Input(
-                                    id="frequencia-medicamento",
-                                    placeholder="Ex: A cada 8 horas"
+                                    id="medication-frequency",
+                                    placeholder="Ex: Every 8 hours"
                                 )
                             ], md=2),
                             
                             dbc.Col([
                                 dbc.Label("Duration:"),
                                 dbc.Input(
-                                    id="duracao-medicamento",
-                                    placeholder="Ex: 7 dias"
+                                    id="medication-duration",
+                                    placeholder="Ex: 7 days"
                                 )
                             ], md=2),
                             
                             dbc.Col([
                                 dbc.Label("Instructions:"),
                                 dbc.Input(
-                                    id="instrucoes-medicamento",
-                                    placeholder="Ex: Tomar com água"
+                                    id="medication-instructions",
+                                    placeholder="Ex: Take with water"
                                 )
                             ], md=2),
                             
@@ -150,7 +150,7 @@ def create_layout():
                                 dbc.Label(" "),
                                 dbc.Button(
                                     "➕ Add",
-                                    id="btn-adicionar-medicamento",
+                                    id="btn-add-medication",
                                     color="success",
                                     size="sm",
                                     className="d-block"
@@ -159,14 +159,14 @@ def create_layout():
                         ], className="mb-3"),
                         
                         # List of added medications
-                        html.Div(id="lista-medicamentos", className="mb-3"),
+                        html.Div(id="medications-list", className="mb-3"),
                         
                         html.Hr(),
                         
                         # Notes
-                        html.H6("📋 Observações", className="mb-3"),
+                        html.H6("📋 Observations", className="mb-3"),
                         dbc.Textarea(
-                            id="observacoes-prescricao",
+                            id="prescription-observations",
                             placeholder="Medical notes, special instructions, follow-up...",
                             rows=3,
                             className="mb-3"
@@ -177,14 +177,14 @@ def create_layout():
                             dbc.Col([
                                 dbc.Button(
                                     "📄 Generate Prescription PDF",
-                                    id="btn-gerar-prescricao",
+                                    id="btn-generate-prescription",
                                     color="primary",
                                     size="lg",
                                     className="me-2"
                                 ),
                                 dbc.Button(
                                     "🔄 Clear Form",
-                                    id="btn-limpar-prescricao",
+                                    id="btn-clear-prescription",
                                     color="secondary",
                                     outline=True,
                                     size="lg"
@@ -200,51 +200,51 @@ def create_layout():
                         html.H5("📚 Prescription History", className="mb-0")
                     ]),
                     dbc.CardBody([
-                        html.Div(id="historico-prescricoes")
+                        html.Div(id="prescription-history")
                     ])
                 ])
             ])
         ]),
         
         # Stores for data
-        dcc.Store(id='medicamentos-store', data=[]),
-        dcc.Store(id='prescricao-gerada-store'),
+        dcc.Store(id='medications-store', data=[]),
+        dcc.Store(id='prescription-generated-store'),
         
         # Confirmation modal
         dbc.Modal([
             dbc.ModalHeader("✅ Prescription Generated Successfully!"),
             dbc.ModalBody([
                 html.P("The prescription was generated and saved successfully."),
-                html.Div(id="modal-prescricao-info")
+                html.Div(id="modal-prescription-info")
             ]),
             dbc.ModalFooter([
                 dbc.Button("📥 Download PDF", id="btn-download-pdf", color="primary", className="me-2"),
-                dbc.Button("Close", id="btn-fechar-modal", color="secondary")
+                dbc.Button("Close", id="btn-close-modal", color="secondary")
             ])
-        ], id="modal-prescricao-sucesso", is_open=False)
+        ], id="modal-prescription-success", is_open=False)
         
     ], fluid=True)
 
 # Callbacks
 @callback(
-    Output('select-paciente-prescricao', 'options'),
-    Input('select-paciente-prescricao', 'id')
+    Output('select-patient-prescription', 'options'),
+    Input('select-patient-prescription', 'id')
 )
-def load_pacientes_options(trigger):
+def load_patients_options(trigger):
     """Loads patient options"""
     try:
-        pacientes = db_manager.execute_query('''
-            SELECT id, nome, cpf FROM pacientes 
-            WHERE ativo = 1 
-            ORDER BY nome
+        patients = db_manager.execute_query('''
+            SELECT id, name, cpf FROM patients 
+            WHERE active = 1 
+            ORDER BY name
         ''')
         
         options = [
             {
-                'label': f"{row['nome']} - CPF: {row['cpf']}", 
+                'label': f"{row['name']} - CPF: {row['cpf']}", 
                 'value': row['id']
             }
-            for _, row in pacientes.iterrows()
+            for _, row in patients.iterrows()
         ]
         
         return options
@@ -253,29 +253,29 @@ def load_pacientes_options(trigger):
         return []
 
 @callback(
-    Output('info-paciente-prescricao', 'children'),
-    Input('select-paciente-prescricao', 'value')
+    Output('info-patient-prescription', 'children'),
+    Input('select-patient-prescription', 'value')
 )
-def show_patient_info(paciente_id):
+def show_patient_info(patient_id):
     """Shows selected patient information"""
-    if not paciente_id:
+    if not patient_id:
         return ""
     
     try:
-        paciente = db_manager.execute_query('''
-            SELECT nome, cpf, data_nascimento, telefone, endereco 
-            FROM pacientes WHERE id = ?
-        ''', (paciente_id,))
+        patient = db_manager.execute_query('''
+            SELECT name, cpf, birth_date, phone, address 
+            FROM patients WHERE id = ?
+        ''', (patient_id,))
         
-        if not paciente.empty:
-            p = paciente.iloc[0]
+        if not patient.empty:
+            p = patient.iloc[0]
             
             return dbc.Alert([
-                html.Strong(f"👤 {p['nome']}"), html.Br(),
+                html.Strong(f"👤 {p['name']}"), html.Br(),
                 f"📄 CPF: {p['cpf']}", html.Br(),
-                f"🎂 Birth: {p['data_nascimento']}", html.Br(),
-                f"📞 Phone: {p['telefone']}", html.Br(),
-                f"🏠 Address: {p['endereco']}"
+                f"🎂 Birth Date: {p['birth_date']}", html.Br(),
+                f"📞 Phone: {p['phone']}", html.Br(),
+                f"🏠 Address: {p['address']}"
             ], color="info", className="mb-0")
         
         return ""
@@ -284,50 +284,50 @@ def show_patient_info(paciente_id):
         return dbc.Alert(f"Error loading data: {str(e)}", color="danger")
 
 @callback(
-    [Output('medicamentos-store', 'data'),
-     Output('nome-medicamento', 'value'),
-     Output('dosagem-medicamento', 'value'),
-     Output('frequencia-medicamento', 'value'),
-     Output('duracao-medicamento', 'value'),
-     Output('instrucoes-medicamento', 'value')],
-    Input('btn-adicionar-medicamento', 'n_clicks'),
-    [State('medicamentos-store', 'data'),
-     State('nome-medicamento', 'value'),
-     State('dosagem-medicamento', 'value'),
-     State('frequencia-medicamento', 'value'),
-     State('duracao-medicamento', 'value'),
-     State('instrucoes-medicamento', 'value')],
+    [Output('medications-store', 'data'),
+     Output('medication-name', 'value'),
+     Output('medication-dosage', 'value'),
+     Output('medication-frequency', 'value'),
+     Output('medication-duration', 'value'),
+     Output('medication-instructions', 'value')],
+    Input('btn-add-medication', 'n_clicks'),
+    [State('medications-store', 'data'),
+     State('medication-name', 'value'),
+     State('medication-dosage', 'value'),
+     State('medication-frequency', 'value'),
+     State('medication-duration', 'value'),
+     State('medication-instructions', 'value')],
     prevent_initial_call=True
 )
-def add_medication(n_clicks, medicamentos_atuais, nome, dosagem, frequencia, duracao, instrucoes):
+def add_medication(n_clicks, current_medications, name, dosage, frequency, duration, instructions):
     """Adds medication to list"""
-    if not n_clicks or not nome:
-        return medicamentos_atuais, "", "", "", "", ""
+    if not n_clicks or not name:
+        return current_medications, "", "", "", "", ""
     
-    novo_medicamento = {
-        'name': nome,
-        'dosage': dosagem or "",
-        'frequency': frequencia or "",
-        'duration': duracao or "",
-        'instructions': instrucoes or ""
+    new_medication = {
+        'name': name,
+        'dosage': dosage or "",
+        'frequency': frequency or "",
+        'duration': duration or "",
+        'instructions': instructions or ""
     }
     
-    medicamentos_atuais.append(novo_medicamento)
+    current_medications.append(new_medication)
     
     # Clear fields
-    return medicamentos_atuais, "", "", "", "", ""
+    return current_medications, "", "", "", "", ""
 
 @callback(
-    Output('lista-medicamentos', 'children'),
-    Input('medicamentos-store', 'data')
+    Output('medications-list', 'children'),
+    Input('medications-store', 'data')
 )
-def update_medications_list(medicamentos):
+def update_medications_list(medications):
     """Updates medications list"""
-    if not medicamentos:
+    if not medications:
         return dbc.Alert("No medications added.", color="light", className="text-center")
     
     items = []
-    for i, med in enumerate(medicamentos):
+    for i, med in enumerate(medications):
         card = dbc.Card([
             dbc.CardBody([
                 dbc.Row([
@@ -344,7 +344,7 @@ def update_medications_list(medicamentos):
                     dbc.Col([
                         dbc.Button(
                             "🗑️",
-                            id={'type': 'btn-remover-med', 'index': i},
+                            id={'type': 'btn-remove-med', 'index': i},
                             color="danger",
                             size="sm",
                             outline=True
@@ -360,54 +360,54 @@ def update_medications_list(medicamentos):
 
 # Callback to generate prescription
 @callback(
-    [Output('modal-prescricao-sucesso', 'is_open'),
-     Output('prescricao-gerada-store', 'data'),
-     Output('modal-prescricao-info', 'children')],
-    Input('btn-gerar-prescricao', 'n_clicks'),
-    [State('select-paciente-prescricao', 'value'),
-     State('data-prescricao', 'date'),
-     State('nome-medico', 'value'),
-     State('crm-medico', 'value'),
-     State('especialidade-medico', 'value'),
-     State('medicamentos-store', 'data'),
-     State('observacoes-prescricao', 'value')],
+    [Output('modal-prescription-success', 'is_open'),
+     Output('prescription-generated-store', 'data'),
+     Output('modal-prescription-info', 'children')],
+    Input('btn-generate-prescription', 'n_clicks'),
+    [State('select-patient-prescription', 'value'),
+     State('date-prescription', 'date'),
+     State('doctor-name', 'value'),
+     State('doctor-crm', 'value'),
+     State('doctor-specialty', 'value'),
+     State('medications-store', 'data'),
+     State('prescription-observations', 'value')],
     prevent_initial_call=True
 )
-def generate_prescription(n_clicks, paciente_id, data_consulta, nome_medico, crm_medico, 
-                         especialidade_medico, medicamentos, observacoes):
+def generate_prescription(n_clicks, patient_id, consultation_date, doctor_name, doctor_crm, 
+                         doctor_specialty, medications, observations):
     """Generates prescription PDF"""
-    if not n_clicks or not paciente_id:
+    if not n_clicks or not patient_id:
         return False, None, ""
     
     try:
         # Search patient data
-        paciente = db_manager.execute_query('''
-            SELECT nome, cpf, data_nascimento, endereco 
-            FROM pacientes WHERE id = ?
-        ''', (paciente_id,)).iloc[0]
+        patient = db_manager.execute_query('''
+            SELECT name, cpf, birth_date, address 
+            FROM patients WHERE id = ?
+        ''', (patient_id,)).iloc[0]
         
         # Prepare data for PDF
         prescription_data = {
             'clinic': {
-                'name': 'ClinicCare - Centro Médico',
+                'name': 'ClinicCare - Medical Center',
                 'address': 'Av. Paulista, 1000 - Bela Vista - São Paulo/SP - CEP: 01310-100',
                 'phone': '(11) 3456-7890',
-                'email': 'contato@cliniccare.com.br'
+                'email': 'contact@cliniccare.com.br'
             },
             'patient': {
-                'name': paciente['nome'],
-                'cpf': paciente['cpf'],
-                'birth_date': paciente['data_nascimento'],
-                'address': paciente['endereco']
+                'name': patient['name'],
+                'cpf': patient['cpf'],
+                'birth_date': patient['birth_date'],
+                'address': patient['address']
             },
             'doctor': {
-                'name': nome_medico,
-                'crm': crm_medico,
-                'specialty': especialidade_medico
+                'name': doctor_name,
+                'crm': doctor_crm,
+                'specialty': doctor_specialty
             },
-            'medications': medicamentos,
-            'observations': observacoes or "",
-            'date': datetime.strptime(data_consulta, '%Y-%m-%d').strftime('%d/%m/%Y')
+            'medications': medications,
+            'observations': observations or "",
+            'date': datetime.strptime(consultation_date, '%Y-%m-%d').strftime('%d/%m/%Y')
         }
         
         # Generate PDF
@@ -417,7 +417,7 @@ def generate_prescription(n_clicks, paciente_id, data_consulta, nome_medico, crm
         
         modal_info = html.Div([
             html.P(f"📄 File: {os.path.basename(pdf_path)}"),
-            html.P(f"👤 Patient: {paciente['nome']}"),
+            html.P(f"👤 Patient: {patient['name']}"),
             html.P(f"📅 Date: {prescription_data['date']}")
         ])
         
@@ -428,8 +428,8 @@ def generate_prescription(n_clicks, paciente_id, data_consulta, nome_medico, crm
         return True, None, modal_info
 
 @callback(
-    Output('modal-prescricao-sucesso', 'is_open', allow_duplicate=True),
-    Input('btn-fechar-modal', 'n_clicks'),
+    Output('modal-prescription-success', 'is_open', allow_duplicate=True),
+    Input('btn-close-modal', 'n_clicks'),
     prevent_initial_call=True
 )
 def close_modal(n_clicks):

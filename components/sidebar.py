@@ -9,7 +9,10 @@ def create_sidebar():
         [
             # Sidebar header
             html.Div([
-                html.H3("🏥 ClinicCare", className="sidebar-header"),
+               html.Img(
+                    src="assets/PT.png",
+                    style={'height': '100px', 'width': 'auto', 'margin-right': '10px'}
+                ),
                 html.Hr(style={'border-color': 'rgba(255,255,255,0.2)'})
             ]),
             
@@ -53,6 +56,11 @@ def create_sidebar():
                 html.I(className="fas fa-handshake me-2"),
                 "Insurance"
             ], href="/convenios", active="exact", className="nav-link"),
+            
+            dbc.NavLink([
+                html.I(className="fas fa-handshake me-2"),
+                "Inventory"
+            ], href="/inventory_manager", active="exact", className="nav-link"),
 
             dbc.NavLink([
                 html.I(className="fas fa-comments me-2"),

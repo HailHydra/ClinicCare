@@ -20,9 +20,9 @@ DATABASE_CONFIG = {
 
 # Application settings
 APP_CONFIG = {
-    'title': 'ClinicCare - Clinic Management System',
+    'name': 'ClinicCare - Clinic Management System',
     'version': '1.0.0',
-    'company': 'ClinicCare Solutions',
+    'description': 'ClinicCare Solutions',
     'support_email': 'suporte@cliniccare.com'
 }
 

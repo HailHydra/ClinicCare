@@ -3,9 +3,9 @@
 /* Tema Claro (Padrão) */
 :root {
     /* Cores Primárias - Azul Médico Profissional */
-    --primary-color: #1e40af;
-    --primary-light: #3b82f6;
-    --primary-dark: #1e3a8a;
+    --primary-color: #106c67;
+    --primary-light: #105c67;
+    --primary-dark: #17cdc4;
     --primary-gradient: linear-gradient(135deg, #1e40af, #3b82f6);
 
     /* Cores Secundárias - Verde Saúde */
@@ -36,7 +36,7 @@
     /* Backgrounds */
     --background-color: #f8fafc;
     --surface-color: #ffffff;
-    --sidebar-bg: linear-gradient(180deg, #1e40af, #1e3a8a);
+    --sidebar-bg: linear-gradient(180deg, #1fe8f3, #045751c4);
     --navbar-bg: #ffffff;
 
     /* Sombras e Efeitos */
@@ -83,8 +83,8 @@
     /* Backgrounds Escuros */
     --background-color: #0f172a;
     --surface-color: #1e293b;
-    --sidebar-bg: linear-gradient(180deg, #1e293b, #0f172a);
-    --navbar-bg: #1e293b;
+    --sidebar-bg: #10b0b9;
+    --navbar-bg: #05fbff;
 
     /* Texto Escuro */
     --text-primary: #f1f5f9;
